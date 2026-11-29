@@ -39,6 +39,7 @@ app.use((req, res, next) => {
 });
 app.use((req,res,next)=>{
   res.header("Access-Control-Allow-Origin","*")
+  next()
 })
 app.set("trust proxy", 1);
 app.use(helmet(),limiter,cors(corsOptions))
