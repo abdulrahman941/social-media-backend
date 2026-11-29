@@ -77,6 +77,36 @@ class postService {
         //comments related with this post
         return res.status(200).json({ message: "Done", data: { post } });
     };
+    getAllPosts = async (req, res) => {
+        const page = Math.max(Number(req.query.page) || 1, 1);
+        const limit = Math.max(Number(req.query.limit) || 10, 1);
+        const skip = (page - 1) * limit;
+        const filter = { freezedAt: { $exists: false } };
+        const [posts, totalPosts] = await Promise.all([
+            post_model_1.PostModel.find(filter)
+                .sort({ createdAt: -1 })
+                .skip(skip)
+                .limit(limit)
+                .populate("createdBy", "firstName lastName email -_id")
+                .lean(),
+            post_model_1.PostModel.countDocuments(filter),
+        ]);
+        if (!posts.length) {
+            throw new error_response_1.NotFoundException("posts not found");
+        }
+        return res.status(200).json({
+            message: "Done",
+            data: {
+                posts,
+                pagination: {
+                    totalPosts,
+                    currentPage: page,
+                    totalPages: Math.ceil(totalPosts / limit),
+                    limit,
+                },
+            },
+        });
+    };
     //comments ---> create comments
     createComments = async (req, res) => {
         const { postId } = req.params;

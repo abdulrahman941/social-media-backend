@@ -51,6 +51,7 @@ router.patch("/:postId/like", (0, validation_middleware_1.validation)(validators
 router.patch("/:postId/update", (0, validation_middleware_1.validation)(validators.updatePostSchema), post_services_1.default.updatePost);
 router.delete("/:postId/delete", (0, validation_middleware_1.validation)(validators.postIdParamsSchema), post_services_1.default.deletePost);
 router.get("/:postId", (0, validation_middleware_1.validation)(validators.postIdParamsSchema), post_services_1.default.getSpecificPost);
+router.get("/", post_services_1.default.getAllPosts);
 //comment api or merge params for search
 //comments ---> create comment postId
 router.post("/:postId/comment", (0, validation_middleware_1.validation)(validators.createCommentSchema), post_services_1.default.createComments);

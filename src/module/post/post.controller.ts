@@ -16,6 +16,7 @@ router.patch("/:postId/like",validation(validators.postIdParamsSchema),postServi
 router.patch("/:postId/update",validation(validators.updatePostSchema),postServices.updatePost)
 router.delete("/:postId/delete",validation(validators.postIdParamsSchema),postServices.deletePost)
 router.get("/:postId",validation(validators.postIdParamsSchema),postServices.getSpecificPost)
+router.get("/",postServices.getAllPosts)
 //comment api or merge params for search
 //comments ---> create comment postId
 router.post("/:postId/comment",validation(validators.createCommentSchema),postServices.createComments)

@@ -7,7 +7,6 @@ exports.bootstrap = void 0;
 const express_1 = __importDefault(require("express"));
 const helmet_1 = __importDefault(require("helmet"));
 const cors_1 = __importDefault(require("cors"));
-const cors_2 = require("./utils/cors/cors");
 const express_rate_limit_1 = __importDefault(require("express-rate-limit"));
 const error_response_1 = require("./utils/Response/error.response");
 const module_1 = require("./module");
@@ -38,7 +37,7 @@ const bootstrap = async (app) => {
         next();
     });
     app.set("trust proxy", 1);
-    app.use((0, helmet_1.default)(), limiter, (0, cors_1.default)(cors_2.corsOptions));
+    app.use((0, helmet_1.default)(), limiter, (0, cors_1.default)({ origin: "*", credentials: true }));
     app.use("/api/v1/auth", module_1.authcontroller);
     app.use("/api/v1/post", module_1.postcontroller);
     app.use("/api/v1/user", module_1.usercontroller);
