@@ -14,5 +14,8 @@ origin:(origin,callback)=>{
         return callback(null,true)
     }
     return callback(new Error("not allowed by cors"))
-}
+},
+credentials:true,
+methods:["GET","POST","PUT","PATCH","DELETE","OPTIONS"],
+allowedHeaders:["Content-Type","Authorization"]
 }
