@@ -38,10 +38,21 @@ app.use((req, res, next) => {
   next();
 });
 app.set("trust proxy", 1);
-app.use(helmet(),limiter,cors({
-  origin: (origin, callback) => callback(null, origin || true),
+
+const corsOptions: cors.CorsOptions = {
+  origin: (origin, callback) => {
+    callback(null, origin || true);
+  },
   credentials: true,
-}))
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"],
+};
+
+// 1. معالجة طلبات Preflight أولاً
+app.options("*", cors(corsOptions));
+app.use(cors(corsOptions));
+
+app.use(helmet(),limiter)
 app.use("/api/v1/auth",authcontroller)
 app.use("/api/v1/post",postcontroller)
 app.use("/api/v1/user",usercontroller)
