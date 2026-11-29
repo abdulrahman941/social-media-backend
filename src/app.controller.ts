@@ -49,7 +49,6 @@ const corsOptions: cors.CorsOptions = {
 };
 
 // 1. معالجة طلبات Preflight أولاً
-app.options("*", cors(corsOptions));
 app.use(cors(corsOptions));
 
 app.use(helmet(),limiter)
