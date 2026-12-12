@@ -1,0 +1,7 @@
+.vercel
+.env*
+"node_modules"
+"config/dev.env"
+"config/firebase.json" 
+
+config/firebase.json
