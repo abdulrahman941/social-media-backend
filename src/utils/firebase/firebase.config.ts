@@ -10,7 +10,7 @@ export const intializeFirebase=():void=>{
         messaging ??= admin.messaging()
         return
     }
-    const keyPath=resolve(env.firebase_service_account)
+    const keyPath=resolve(process.cwd(),env.firebase_service_account)
     if(!existsSync(keyPath)){
         throw new Error(`firebase service amount key file not found at path:${keyPath}`)
     }
