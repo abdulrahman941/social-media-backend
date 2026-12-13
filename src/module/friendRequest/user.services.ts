@@ -5,6 +5,7 @@ import { UserModel } from "../../Database/models/user.model"
 import { FriendRequestModel } from "../../Database/models/FriendRequest.model"
 import { Types } from "mongoose"
 import { notificationEvent } from "../../utils/events/notification.event"
+import { createSuccessResponse, successResponse } from "../../utils/Response/success.response"
 
 
 
@@ -28,7 +29,7 @@ class userService{
 
       })
 
-      return res.status(201).json({message:"friend request sent",data:{friendRequest}})
+return createSuccessResponse({res,status:201,message:"friend request send successfully",data:friendRequest})
 
       
       }
@@ -52,7 +53,7 @@ class userService{
         sender:req.user!        
       })
 
-      return res.status(200).json({message:"friend request accpted"})
+return successResponse({res,status:200,message:"friend request accepted successfully"})
       }
       rejectFriendRequest=async(req:Request,res:Response):Promise<Response>=>{
       const{requestId}:IRequestIdParamsDTO=req.params as {requestId:string}
@@ -67,7 +68,7 @@ class userService{
         UserModel.updateOne({_id:myId},{$pull:{friends:userId}}),
         UserModel.updateOne({_id:userId},{$pull:{friends:myId}}),
       ])
-      return res.status(200).json({message:"friend removed successfully"})
+return successResponse({res,status:200,message:"friend removed successfully"})
       }
       blockUser=async(req:Request,res:Response):Promise<Response>=>{
         const{userId}:IUserIdParamsDTO=req.params as {userId:string}
@@ -93,14 +94,14 @@ class userService{
         }),
         ])
        
-      return res.status(200).json({message:"user blocked successfully"})
+return successResponse({res,status:200,message:"user blocked successfully"})
       }
       unblockUser=async(req:Request,res:Response):Promise<Response>=>{
         const{userId}:IUserIdParamsDTO=req.params as {userId:string}
         const updated=await UserModel.updateOne({_id:req.user!._id},{$pull:{blockedusers:userId}})
        if(!updated)throw new BadRequestException("user not found or invalid unblocked user")
 
-      return res.status(200).json({message:"user unblocked successfully"})
+return successResponse({res,status:200,message:"user unblock successfully"})
       }
 }
 

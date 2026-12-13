@@ -6,6 +6,7 @@ import { CommentModel } from "../../Database/models/comment.model"
 import { uploadBufferToCloudinary } from "../../utils/multer/cloud.multer"
 import { notificationEvent } from "../../utils/events/notification.event"
 import { Types } from "mongoose"
+import { createSuccessResponse, successResponse } from "../../utils/Response/success.response"
 
 
 class postService{
@@ -32,8 +33,7 @@ createPost = async (req: Request, res: Response): Promise<Response> => {
     ...(uploadedAttachments.length ? { attachments: uploadedAttachments } : {}),
     createdBy: req.user!._id,
   });
-
-  return res.status(201).json({ message: "post created successfully", data: { post } });
+  return createSuccessResponse({res,status:201,message:"post created successfully",data: { post }})
 };
     //post
 //       createPost=async(req:Request,res:Response):Promise<Response>=>{
@@ -68,8 +68,8 @@ createPost = async (req: Request, res: Response): Promise<Response> => {
             postId:post._id,
           })
         }
+        return successResponse({res,status:200,message:alreadyLike?"post unlike":"post liked",data:{updated}})
 
-        return res.status(200).json({message:alreadyLike?"post unlike":"post liked",data:{updated}})
       }
       updatePost=async(req:Request,res:Response):Promise<Response>=>{
       const{postId}:IPostIdParamsDTO=req.params as {postId:string}
@@ -77,8 +77,7 @@ createPost = async (req: Request, res: Response): Promise<Response> => {
       const post=await PostModel.findOneAndUpdate({_id:postId,createdBy:req.user!._id},{content,$inc:{_v:1}},{new:true})
       if(!post) throw new ForbiddenException("post not found or you are not the author")
 
-
-        return res.status(200).json({message:"post updated successfully",data:{post}})
+        return successResponse({res,status:200,message:"post updated successfully",data:{post}})
 
       }
 
@@ -88,15 +87,14 @@ createPost = async (req: Request, res: Response): Promise<Response> => {
       if(!post) throw new ForbiddenException("post not found or you are not the author")
 
       //comment ---? remove related comments
-        return res.status(200).json({message:"post deleted successfully"})
+        return successResponse({res,status:200,message:"post deleted successfully"})
       }
       getSpecificPost=async(req:Request,res:Response):Promise<Response>=>{
       const{postId}:IPostIdParamsDTO=req.params as {postId:string}
       const post=await PostModel.findOne({_id:postId,freezedAt:{$exists:false},}).populate("createdBy","firstName lastName email -_id").lean()
       if(!post) throw new NotFoundException("post not found")
       //comments related with this post
-
-      return res.status(200).json({message:"Done",data:{post}})
+      return successResponse({res,status:200,message:"Done",data:{post}})
       }
       getAllPosts = async (req: Request, res: Response): Promise<Response> => {
   const page = Math.max(Number(req.query.page) || 1, 1);
@@ -118,10 +116,7 @@ createPost = async (req: Request, res: Response): Promise<Response> => {
   if (!posts.length) {
     throw new NotFoundException("posts not found");
   }
-
-  return res.status(200).json({
-    message: "Done",
-    data: {
+  return successResponse({res,status:200,message:"Done",data: {
       posts,
       pagination: {
         totalPosts,
@@ -129,8 +124,7 @@ createPost = async (req: Request, res: Response): Promise<Response> => {
         totalPages: Math.ceil(totalPosts / limit),
         limit,
       },
-    },
-  });
+    },})
       };
       //comments ---> create comments
       createComments=async(req:Request,res:Response):Promise<Response>=>{
@@ -162,14 +156,14 @@ createPost = async (req: Request, res: Response): Promise<Response> => {
             content,
           })
         }
-        return res.status(201).json({message:"comments created successfully",data:{comment}})
+        return createSuccessResponse({res,status:201,message:"comments created successfully",data:{comment}})
       }
       updateComment=async(req:Request,res:Response):Promise<Response>=>{
         const{commentId}:ICommentIdParamsDTO=req.params as {commentId:string}
         const{content}:IUpdateCommentDTO=req.body 
         const comment=await CommentModel.findOneAndUpdate({_id:commentId,createdBy:req.user!._id},{content},{new:true})
         if(!comment)throw new ForbiddenException("comment not found or you are not the author")
-      return res.status(200).json({message:"comments updated successfully",data:{comment}})
+          return successResponse({res,status:200,message:"comments updated successfully",data:{comment}})
       }
       deleteComment=async(req:Request,res:Response):Promise<Response>=>{
         const{commentId}:ICommentIdParamsDTO=req.params as {commentId:string}
@@ -185,7 +179,7 @@ createPost = async (req: Request, res: Response): Promise<Response> => {
         CommentModel.deleteMany({parentId:commentId}),
 
         ])
-      return res.status(200).json({message:"comments deleted successfully"})
+        return successResponse({res,status:200,message:"comments deleted successfully"})
       }
 
 

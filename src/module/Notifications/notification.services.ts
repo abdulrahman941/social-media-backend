@@ -3,6 +3,7 @@ import { IDeviceTokenDTO, IListNotificationDTO, INotificationParamsDTO } from ".
 import { UserModel } from "../../Database/models/user.model"
 import { NotificationModel } from "../../Database/models/notification.model"
 import { NotFoundException } from "../../utils/Response/error.response"
+import { createSuccessResponse, successResponse } from "../../utils/Response/success.response"
 
 class notificationService{
 
@@ -13,7 +14,7 @@ class notificationService{
     {_id:req.user?._id},
     {$addToSet:{deviceToken:token}}
   )
-   return res.status(200).json({message:"Device Registered Successfully"})
+return createSuccessResponse({res,status:201,message:"Device Registed successfully"})
   }
    removeDeviceToken=async(req:Request,res:Response)=>{
    const {token}:IDeviceTokenDTO=req.body
@@ -22,7 +23,7 @@ class notificationService{
     {_id:req.user?._id},
     {$pull:{deviceToken:token}}
   )
-   return res.status(200).json({message:"Device removed Successfully"})
+return successResponse({res,status:200,message:"Device removed successfully"})
   }
   listAllNotification=async(req:Request,res:Response)=>{
     const{page,limit,unreadOnly}:IListNotificationDTO=req.query as unknown as {page:number,limit:number,unreadOnly:boolean}
@@ -39,7 +40,7 @@ class notificationService{
       readAt:{$exists:false},
     }),
     ])
-    return res.status(200).json({message:"Done",data:{
+    return successResponse({res,status:200,message:"Done",data:{
       notification,
       unread,
       pagination:{page,limit,total,pages:Math.ceil(total/limit)}
@@ -50,8 +51,7 @@ unreadCount=async(req:Request,res:Response)=>{
       userId:req.user?._id,
       readAt:{$exists:false},
     })
-    return res.status(200).json({message:"Done",data:{unread}
-    })
+    return successResponse({res,status:200,message:"Done",data:{unread}})
   }
   markAsRead=async(req:Request,res:Response)=>{
     const {notificationId}:INotificationParamsDTO=req.params as {notificationId:string}
@@ -62,8 +62,7 @@ unreadCount=async(req:Request,res:Response)=>{
     {new:true},
   )
   if(!notification) throw new NotFoundException("notification not found")
-    return res.status(200).json({message:"Done",data:{notification}
-    })
+       return successResponse({res,status:200,message:"notification mark as read",data:{notification}})
   }
  markAllAsRead=async(req:Request,res:Response)=>{
     await NotificationModel.updateMany(
@@ -72,8 +71,8 @@ unreadCount=async(req:Request,res:Response)=>{
       readAT:{$exists:false},
     },{readAt:new Date()},
   )
-    return res.status(200).json({message:"All Notification marked as read"
-    })
+   return successResponse({res,status:200,message:"all notification mark as read"})
+
   }
 deleteNotification=async(req:Request,res:Response)=>{
     const {notificationId}:INotificationParamsDTO=req.params as {notificationId:string}
@@ -82,16 +81,16 @@ deleteNotification=async(req:Request,res:Response)=>{
       userId:req.user?._id,
     })
     if(!deleted) throw new NotFoundException("notification not found")
-    return res.status(200).json({message:"Notification deleted"
-    })
+   return successResponse({res,status:200,message:"notification deleted successfully"})
+
   }
     clearall=async(req:Request,res:Response)=>{
      await NotificationModel.deleteMany(
     { 
       userId:req.user?._id,
     })
-    return res.status(200).json({message:"All Notification deleted"
-    })
+  return successResponse({res,status:200,message:"all notification deleted successfully"})
+
   }
 
 
