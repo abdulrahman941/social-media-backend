@@ -4,7 +4,9 @@ const error_response_1 = require("../../utils/Response/error.response");
 const user_model_1 = require("../../Database/models/user.model");
 const FriendRequest_model_1 = require("../../Database/models/FriendRequest.model");
 const notification_event_1 = require("../../utils/events/notification.event");
-class userService {
+const success_response_1 = require("../../utils/Response/success.response");
+const cloud_multer_1 = require("../../utils/multer/cloud.multer");
+class UserService {
     constructor() { }
     sendFriendRequest = async (req, res) => {
         const { userId } = req.params;
@@ -27,7 +29,7 @@ class userService {
             sender: req.user,
             requestId: friendRequest._id,
         });
-        return res.status(201).json({ message: "friend request sent", data: { friendRequest } });
+        return (0, success_response_1.createSuccessResponse)({ res, status: 201, message: "friend request send successfully", data: friendRequest });
     };
     listFriendRequest = async (req, res) => {
         const friendRequest = await FriendRequest_model_1.FriendRequestModel.find({ sendTo: req.user?._id }).populate("sendBy", "firstName lastName email -_id").lean();
@@ -48,7 +50,7 @@ class userService {
             to: friendRequest.sendBy,
             sender: req.user
         });
-        return res.status(200).json({ message: "friend request accpted" });
+        return (0, success_response_1.successResponse)({ res, status: 200, message: "friend request accepted successfully" });
     };
     rejectFriendRequest = async (req, res) => {
         const { requestId } = req.params;
@@ -64,7 +66,7 @@ class userService {
             user_model_1.UserModel.updateOne({ _id: myId }, { $pull: { friends: userId } }),
             user_model_1.UserModel.updateOne({ _id: userId }, { $pull: { friends: myId } }),
         ]);
-        return res.status(200).json({ message: "friend removed successfully" });
+        return (0, success_response_1.successResponse)({ res, status: 200, message: "friend removed successfully" });
     };
     blockUser = async (req, res) => {
         const { userId } = req.params;
@@ -85,17 +87,71 @@ class userService {
                 ],
             }),
         ]);
-        return res.status(200).json({ message: "user blocked successfully" });
+        return (0, success_response_1.successResponse)({ res, status: 200, message: "user blocked successfully" });
     };
     unblockUser = async (req, res) => {
         const { userId } = req.params;
         const updated = await user_model_1.UserModel.updateOne({ _id: req.user._id }, { $pull: { blockedusers: userId } });
         if (!updated)
             throw new error_response_1.BadRequestException("user not found or invalid unblocked user");
-        return res.status(200).json({ message: "user unblocked successfully" });
+        return (0, success_response_1.successResponse)({ res, status: 200, message: "user unblock successfully" });
+    };
+    uploadProfilePicture = async (req, res) => {
+        // 1. Get user ID
+        const userId = req.user._id;
+        // 2. Upload image if provided (optional)
+        let profilePicture;
+        if (req.file) {
+            const uploaded = await (0, cloud_multer_1.uploadBufferToCloudinary)(req.file.buffer, `users/${userId}/profile-picture`);
+            profilePicture = uploaded.secure_url;
+        }
+        // 3. Update user profile picture only if a new picture was uploaded
+        const updatePayload = profilePicture ? { profilePicture } : {};
+        const updatedUser = await user_model_1.UserModel.findByIdAndUpdate(userId, updatePayload, {
+            new: true,
+            runValidators: true,
+        }).select("-password -confirmEmailOTP -resetPasswordOTP");
+        // 4. Check user
+        if (!updatedUser) {
+            throw new error_response_1.BadRequestException("User not found");
+        }
+        // 5. Return response
+        return (0, success_response_1.successResponse)({
+            res,
+            status: 200,
+            message: req.file
+                ? "Profile picture uploaded successfully"
+                : "No new profile picture provided",
+            data: { profilePicture: updatedUser.profilePicture ?? null },
+        });
+    };
+    getProfile = async (req, res) => {
+        // 1. Get user ID from authenticated request
+        const userId = req.user._id;
+        // 2. Fetch user without sensitive fields
+        const user = await user_model_1.UserModel.findById(userId).select("_id username email" // أو استخدم "-password -confirmEmailOTP -resetPasswordOTP" حسب الحقول المطلوبة
+        );
+        // 3. Check user
+        if (!user) {
+            throw new error_response_1.BadRequestException("User not found");
+        }
+        // 4. Fetch friendships where user is user1 or user2
+        const friends = await FriendRequest_model_1.FriendRequestModel.find({
+            $or: [{ user1: userId }, { user2: userId }],
+        }).select("_id user1 user2");
+        // 5. Return response
+        return (0, success_response_1.successResponse)({
+            res,
+            status: 200,
+            message: "Profile fetched successfully",
+            data: {
+                user,
+                friends,
+            },
+        });
     };
 }
-exports.default = new userService();
+exports.default = new UserService();
 //DTO Data tranfer object
 //Toggle Like --> Like -->Reacts
 //friends[]-->usermodel

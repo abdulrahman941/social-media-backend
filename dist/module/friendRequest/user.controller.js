@@ -41,6 +41,7 @@ const authentication_middleware_1 = require("../../middleware/authentication.mid
 const validation_middleware_1 = require("../../middleware/validation.middleware");
 const validators = __importStar(require("./user.validation"));
 const user_services_1 = __importDefault(require("./user.services"));
+const cloud_multer_1 = require("../../utils/multer/cloud.multer");
 const router = (0, express_1.Router)();
 router.use((0, authentication_middleware_1.authentication)());
 router.post("/friend-request/:userId", (0, validation_middleware_1.validation)(validators.userIdParamsSchema), user_services_1.default.sendFriendRequest);
@@ -50,4 +51,6 @@ router.delete("/friend-request/:requestId/reject", (0, validation_middleware_1.v
 router.delete("/friend/:userId", (0, validation_middleware_1.validation)(validators.userIdParamsSchema), user_services_1.default.removeFriend);
 router.patch("/block/:userId", (0, validation_middleware_1.validation)(validators.userIdParamsSchema), user_services_1.default.blockUser);
 router.patch("/unblock/:userId", (0, validation_middleware_1.validation)(validators.userIdParamsSchema), user_services_1.default.unblockUser);
+router.post("/upload-picture", (0, cloud_multer_1.cloudFileUpload)({ validation: cloud_multer_1.fileValidation.image, maxSizeMB: 5, }).single("profilePicture"), user_services_1.default.uploadProfilePicture);
+router.get("/get-profile", user_services_1.default.getProfile);
 exports.default = router;

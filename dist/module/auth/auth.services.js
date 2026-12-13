@@ -6,6 +6,7 @@ const generateOTP_1 = require("../../utils/generateOTP");
 const hash_1 = require("../../utils/secuirty/hash");
 const email_event_1 = require("../../utils/events/email.event");
 const token_1 = require("../../utils/secuirty/token");
+const success_response_1 = require("../../utils/Response/success.response");
 class AuthService {
     constructor() { }
     signup = async (req, res) => {
@@ -27,7 +28,7 @@ class AuthService {
             username,
             otp,
         });
-        return res.status(201).json({ message: "Done", user });
+        return (0, success_response_1.createSuccessResponse)({ res, status: 201, message: "user registerd successfully", data: user });
     };
     confirmEmail = async (req, res) => {
         const { email, otp } = req.body;
@@ -37,7 +38,7 @@ class AuthService {
         if (!await (0, hash_1.compareHash)(otp, user.confirmEmailOTP))
             throw new error_response_1.BadRequestException("Invalid OTP");
         await user_model_1.UserModel.updateOne({ email }, { confirmedAt: new Date(), $unset: { confirmEmailOTP: true }, $inc: { _v: 1 } });
-        return res.status(200).json({ message: "user confirmed successfully" });
+        return (0, success_response_1.successResponse)({ res, status: 200, message: "user registerd successfully" });
     };
     Login = async (req, res) => {
         const { email, password } = req.body;
@@ -46,8 +47,8 @@ class AuthService {
             throw new error_response_1.NotFoundException("Invalid account");
         if (!await (0, hash_1.compareHash)(password, user.password))
             throw new error_response_1.BadRequestException("Invalid password");
-        const credentials = (0, token_1.createLoginCredentials)(user);
-        return res.status(200).json({ message: "Done", credentials });
+        const data = (0, token_1.createLoginCredentials)(user);
+        return (0, success_response_1.successResponse)({ res, status: 200, message: "user login successfully", data: data });
     };
     registerDeviceToken = async (req, res) => {
         const userId = req.user._id;
@@ -56,7 +57,7 @@ class AuthService {
             throw new error_response_1.BadRequestException("deviceToken is required");
         }
         await user_model_1.UserModel.updateOne({ _id: userId }, { $addToSet: { deviceTokens: deviceToken.trim() } });
-        return res.status(200).json({ message: "Device token registered successfully" });
+        return (0, success_response_1.successResponse)({ res, status: 200, message: "Device token registered successfully" });
     };
 }
 exports.default = new AuthService();

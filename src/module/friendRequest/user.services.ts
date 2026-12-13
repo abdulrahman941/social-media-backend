@@ -6,10 +6,11 @@ import { FriendRequestModel } from "../../Database/models/FriendRequest.model"
 import { Types } from "mongoose"
 import { notificationEvent } from "../../utils/events/notification.event"
 import { createSuccessResponse, successResponse } from "../../utils/Response/success.response"
+import { uploadBufferToCloudinary } from "../../utils/multer/cloud.multer"
 
 
 
-class userService{
+class UserService{
     constructor(){}
       sendFriendRequest=async(req:Request,res:Response):Promise<Response>=>{
        const{userId}:IUserIdParamsDTO=req.params as {userId:string}
@@ -103,10 +104,82 @@ return successResponse({res,status:200,message:"user blocked successfully"})
 
 return successResponse({res,status:200,message:"user unblock successfully"})
       }
+     uploadProfilePicture = async (req: Request, res: Response): Promise<Response> => {
+  // 1. Get user ID
+  const userId = req.user!._id;
+
+  // 2. Upload image if provided (optional)
+  let profilePicture: string | undefined;
+
+  if (req.file) {
+    const uploaded = await uploadBufferToCloudinary(
+      req.file.buffer,
+      `users/${userId}/profile-picture`
+    );
+    profilePicture = uploaded.secure_url;
+  }
+
+  // 3. Update user profile picture only if a new picture was uploaded
+  const updatePayload = profilePicture ? { profilePicture } : {};
+
+  const updatedUser = await UserModel.findByIdAndUpdate(
+    userId,
+    updatePayload,
+    {
+      new: true,
+      runValidators: true,
+    }
+  ).select("-password -confirmEmailOTP -resetPasswordOTP");
+
+  // 4. Check user
+  if (!updatedUser) {
+    throw new BadRequestException("User not found");
+  }
+
+  // 5. Return response
+  return successResponse({
+    res,
+    status: 200,
+    message: req.file
+      ? "Profile picture uploaded successfully"
+      : "No new profile picture provided",
+    data: { profilePicture: updatedUser.profilePicture ?? null },
+  });
+};
+getProfile = async (req: Request, res: Response): Promise<Response> => {
+  // 1. Get user ID from authenticated request
+  const userId = req.user!._id;
+
+  // 2. Fetch user without sensitive fields
+  const user = await UserModel.findById(userId).select(
+    "_id username email" // أو استخدم "-password -confirmEmailOTP -resetPasswordOTP" حسب الحقول المطلوبة
+  );
+
+  // 3. Check user
+  if (!user) {
+    throw new BadRequestException("User not found");
+  }
+
+  // 4. Fetch friendships where user is user1 or user2
+  const friends = await FriendRequestModel.find({
+    $or: [{ user1: userId }, { user2: userId }],
+  }).select("_id user1 user2");
+
+  // 5. Return response
+  return successResponse({
+    res,
+    status: 200,
+    message: "Profile fetched successfully",
+    data: {
+      user,
+      friends,
+    },
+  });
+};
 }
 
 
-export default new userService()
+export default new UserService()
 
 
 //DTO Data tranfer object

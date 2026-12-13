@@ -1,5 +1,6 @@
 import { HydratedDocument, Model, model, Schema, Types } from "mongoose";
 import { GenderEnum, RoleEnum } from "../../utils/enums/user.enum";
+import { string } from "zod";
 
 
 
@@ -21,6 +22,7 @@ export interface IUser{
     blockedusers?:Types.ObjectId[]
     deviceTokens?:string[]
     notificationEnabled?:boolean
+    profilePicture?:string
     createdAt:Date
     updatedAt?:Date
 
@@ -43,7 +45,8 @@ export const userSchema=new Schema<IUser>(
         friends:[{type:Schema.Types.ObjectId,ref:"User"}],
         blockedusers:[{type:Schema.Types.ObjectId,ref:"User"}],
         deviceTokens:[{type:String}],
-        notificationEnabled:{type:Boolean,default:true}
+        notificationEnabled:{type:Boolean,default:true},
+        profilePicture:{type:String}
 
 
 

@@ -3,16 +3,17 @@ Object.defineProperty(exports, "__esModule", { value: true });
 const user_model_1 = require("../../Database/models/user.model");
 const notification_model_1 = require("../../Database/models/notification.model");
 const error_response_1 = require("../../utils/Response/error.response");
+const success_response_1 = require("../../utils/Response/success.response");
 class notificationService {
     deviceToken = async (req, res) => {
         const { token } = req.body;
         await user_model_1.UserModel.updateOne({ _id: req.user?._id }, { $addToSet: { deviceToken: token } });
-        return res.status(200).json({ message: "Device Registered Successfully" });
+        return (0, success_response_1.createSuccessResponse)({ res, status: 201, message: "Device Registed successfully" });
     };
     removeDeviceToken = async (req, res) => {
         const { token } = req.body;
         await user_model_1.UserModel.updateOne({ _id: req.user?._id }, { $pull: { deviceToken: token } });
-        return res.status(200).json({ message: "Device removed Successfully" });
+        return (0, success_response_1.successResponse)({ res, status: 200, message: "Device removed successfully" });
     };
     listAllNotification = async (req, res) => {
         const { page, limit, unreadOnly } = req.query;
@@ -29,7 +30,7 @@ class notificationService {
                 readAt: { $exists: false },
             }),
         ]);
-        return res.status(200).json({ message: "Done", data: {
+        return (0, success_response_1.successResponse)({ res, status: 200, message: "Done", data: {
                 notification,
                 unread,
                 pagination: { page, limit, total, pages: Math.ceil(total / limit) }
@@ -40,8 +41,7 @@ class notificationService {
             userId: req.user?._id,
             readAt: { $exists: false },
         });
-        return res.status(200).json({ message: "Done", data: { unread }
-        });
+        return (0, success_response_1.successResponse)({ res, status: 200, message: "Done", data: { unread } });
     };
     markAsRead = async (req, res) => {
         const { notificationId } = req.params;
@@ -50,16 +50,14 @@ class notificationService {
         }, { readAt: new Date() }, { new: true });
         if (!notification)
             throw new error_response_1.NotFoundException("notification not found");
-        return res.status(200).json({ message: "Done", data: { notification }
-        });
+        return (0, success_response_1.successResponse)({ res, status: 200, message: "notification mark as read", data: { notification } });
     };
     markAllAsRead = async (req, res) => {
         await notification_model_1.NotificationModel.updateMany({
             userId: req.user?._id,
             readAT: { $exists: false },
         }, { readAt: new Date() });
-        return res.status(200).json({ message: "All Notification marked as read"
-        });
+        return (0, success_response_1.successResponse)({ res, status: 200, message: "all notification mark as read" });
     };
     deleteNotification = async (req, res) => {
         const { notificationId } = req.params;
@@ -68,15 +66,13 @@ class notificationService {
         });
         if (!deleted)
             throw new error_response_1.NotFoundException("notification not found");
-        return res.status(200).json({ message: "Notification deleted"
-        });
+        return (0, success_response_1.successResponse)({ res, status: 200, message: "notification deleted successfully" });
     };
     clearall = async (req, res) => {
         await notification_model_1.NotificationModel.deleteMany({
             userId: req.user?._id,
         });
-        return res.status(200).json({ message: "All Notification deleted"
-        });
+        return (0, success_response_1.successResponse)({ res, status: 200, message: "all notification deleted successfully" });
     };
 }
 exports.default = new notificationService;

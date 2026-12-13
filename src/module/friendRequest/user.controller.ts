@@ -3,6 +3,7 @@ import { authentication } from "../../middleware/authentication.middleware"
 import { validation } from "../../middleware/validation.middleware"
 import * as validators from "./user.validation"
 import userServices from "./user.services"
+import { cloudFileUpload, fileValidation } from "../../utils/multer/cloud.multer"
 
 
 const router=Router()
@@ -15,5 +16,6 @@ router.delete("/friend-request/:requestId/reject",validation(validators.requestI
 router.delete("/friend/:userId",validation(validators.userIdParamsSchema),userServices.removeFriend)
 router.patch("/block/:userId",validation(validators.userIdParamsSchema),userServices.blockUser)
 router.patch("/unblock/:userId",validation(validators.userIdParamsSchema),userServices.unblockUser)
-
+router.post("/upload-picture",cloudFileUpload({validation:fileValidation.image,maxSizeMB: 5,}).single("profilePicture"),userServices.uploadProfilePicture)
+router.get("/get-profile",userServices.getProfile)
 export default router
