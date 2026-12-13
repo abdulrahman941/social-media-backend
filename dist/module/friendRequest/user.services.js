@@ -129,7 +129,7 @@ class UserService {
         // 1. Get user ID from authenticated request
         const userId = req.user._id;
         // 2. Fetch user without sensitive fields
-        const user = await user_model_1.UserModel.findById(userId).select("_id username email" // أو استخدم "-password -confirmEmailOTP -resetPasswordOTP" حسب الحقول المطلوبة
+        const user = await user_model_1.UserModel.findById(userId).select("_id firstName lastName username email" // أو استخدم "-password -confirmEmailOTP -resetPasswordOTP" حسب الحقول المطلوبة
         );
         // 3. Check user
         if (!user) {

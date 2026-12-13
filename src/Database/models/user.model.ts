@@ -1,6 +1,5 @@
 import { HydratedDocument, Model, model, Schema, Types } from "mongoose";
 import { GenderEnum, RoleEnum } from "../../utils/enums/user.enum";
-import { string } from "zod";
 
 
 
@@ -66,7 +65,7 @@ export const userSchema=new Schema<IUser>(
         const[firstName,...rest]=value.trim().split(/\s+/)
         this.set(({firstName,lastName:rest.join(" ")}))
     }).get(function(this:IUser){
-        return`${this.firstName} ${this.lastName}`
+    return `${this.firstName} ${this.lastName}`
     })
 
 

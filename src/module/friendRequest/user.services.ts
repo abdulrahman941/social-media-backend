@@ -152,7 +152,7 @@ getProfile = async (req: Request, res: Response): Promise<Response> => {
 
   // 2. Fetch user without sensitive fields
   const user = await UserModel.findById(userId).select(
-    "_id username email" // أو استخدم "-password -confirmEmailOTP -resetPasswordOTP" حسب الحقول المطلوبة
+    "_id firstName lastName username email" // أو استخدم "-password -confirmEmailOTP -resetPasswordOTP" حسب الحقول المطلوبة
   );
 
   // 3. Check user
