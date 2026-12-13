@@ -11,7 +11,7 @@
     "target": "es2022",
     "types": [],
     "moduleResolution":"bundler",
-    
+    "resolveJsonModule": true,
   
   
 
