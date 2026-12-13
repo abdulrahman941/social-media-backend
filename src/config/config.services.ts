@@ -48,6 +48,12 @@ CLOUDINARY_API_SECRET:process.env.CLOUDINARY_API_SECRET as string,
 
 //firebase
 firebase_service_account:"./config/firebase.json",
+
+firebase_service_account_json:process.env.firebase_service_account_json as string,
+firebase_project_id:process.env.firebase_project_id as string,
+firebase_client_email:process.env.firebase_client_email as string,
+firebase_private_key:process.env.firebase_private_key as string,
+
 }
 
 export type Env=typeof env
