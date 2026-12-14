@@ -18,4 +18,5 @@ router.patch("/block/:userId",validation(validators.userIdParamsSchema),userServ
 router.patch("/unblock/:userId",validation(validators.userIdParamsSchema),userServices.unblockUser)
 router.post("/upload-picture",cloudFileUpload({validation:fileValidation.image,maxSizeMB: 5,}).single("profilePicture"),userServices.uploadProfilePicture)
 router.get("/get-profile",userServices.getProfile)
+router.get('/search',userServices.searchUsers);
 export default router

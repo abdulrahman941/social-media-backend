@@ -12,3 +12,8 @@ export enum TokenTypeEnum {
   ACCESS = "ACCESS",
   REFRESH = "REFRESH",
 }
+export enum StatusOrder{
+    PENDING="PENDING",
+    ACCEPTED="ACCEPTED",
+    REJECTED="REJECTED"
+}

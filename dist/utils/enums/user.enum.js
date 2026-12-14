@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.TokenTypeEnum = exports.RoleEnum = exports.GenderEnum = void 0;
+exports.StatusOrder = exports.TokenTypeEnum = exports.RoleEnum = exports.GenderEnum = void 0;
 var GenderEnum;
 (function (GenderEnum) {
     GenderEnum["MALE"] = "MALE";
@@ -16,3 +16,9 @@ var TokenTypeEnum;
     TokenTypeEnum["ACCESS"] = "ACCESS";
     TokenTypeEnum["REFRESH"] = "REFRESH";
 })(TokenTypeEnum || (exports.TokenTypeEnum = TokenTypeEnum = {}));
+var StatusOrder;
+(function (StatusOrder) {
+    StatusOrder["PENDING"] = "PENDING";
+    StatusOrder["ACCEPTED"] = "ACCEPTED";
+    StatusOrder["REJECTED"] = "REJECTED";
+})(StatusOrder || (exports.StatusOrder = StatusOrder = {}));

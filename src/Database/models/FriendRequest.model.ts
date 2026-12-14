@@ -1,10 +1,12 @@
 import { HydratedDocument, model, Model, Schema, Types } from "mongoose"
+import { StatusOrder } from "../../utils/enums/user.enum"
 
 
 export interface IFriendRequest{
     _id:Types.ObjectId
     sendBy:Types.ObjectId
     sendTo:Types.ObjectId
+    status:StatusOrder
     createdAt:Date
     updatedAt?:Date
 }
@@ -12,8 +14,8 @@ export interface IFriendRequest{
 export const friendRequestSchema=new Schema<IFriendRequest>({
     
 sendBy:{type:Schema.Types.ObjectId,ref:"User",required:true},
-sendTo:{type:Schema.Types.ObjectId,ref:"User",required:true}
-
+sendTo:{type:Schema.Types.ObjectId,ref:"User",required:true},
+status: {type:String, default:StatusOrder.PENDING}
 
 
 },{timestamps:true})

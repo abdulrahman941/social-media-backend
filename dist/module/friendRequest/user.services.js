@@ -6,6 +6,7 @@ const FriendRequest_model_1 = require("../../Database/models/FriendRequest.model
 const notification_event_1 = require("../../utils/events/notification.event");
 const success_response_1 = require("../../utils/Response/success.response");
 const cloud_multer_1 = require("../../utils/multer/cloud.multer");
+const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 class UserService {
     constructor() { }
     sendFriendRequest = async (req, res) => {
@@ -149,6 +150,39 @@ class UserService {
                 friends,
             },
         });
+    };
+    searchUsers = async (req, res) => {
+        try {
+            const { q = "", page = "1", limit = "10" } = req.query;
+            const pageNum = Math.max(parseInt(page) || 1, 1);
+            const limitNum = Math.min(Math.max(parseInt(limit) || 10, 1), 50);
+            const skip = (pageNum - 1) * limitNum;
+            const keyword = q.trim();
+            // لو مفيش كلمة بحث يرجّع كل اليوزرز
+            const filter = keyword
+                ? {
+                    $or: [
+                        { firstName: { $regex: escapeRegex(keyword), $options: "i" } },
+                        { lastName: { $regex: escapeRegex(keyword), $options: "i" } },
+                        { username: { $regex: escapeRegex(keyword), $options: "i" } },
+                        { email: { $regex: escapeRegex(keyword), $options: "i" } },
+                    ],
+                }
+                : {};
+            const [users, total] = await Promise.all([
+                user_model_1.UserModel.find(filter)
+                    .select("-password -__v") // مترجعش الباسورد
+                    .sort({ createdAt: -1 })
+                    .skip(skip)
+                    .limit(limitNum)
+                    .lean(),
+                user_model_1.UserModel.countDocuments(filter),
+            ]);
+            return (0, success_response_1.successResponse)({ res, status: 200, message: "all people in your database", data: { total, page: pageNum, totalPages: Math.ceil(total / limitNum), users, } });
+        }
+        catch (error) {
+            return res.status(500).json({ success: false, message: "Server error" });
+        }
     };
 }
 exports.default = new UserService();

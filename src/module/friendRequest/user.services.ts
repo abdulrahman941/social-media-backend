@@ -3,12 +3,13 @@ import { IRequestIdParamsDTO, IUserIdParamsDTO } from "./user.dto"
 import { BadRequestException, ConflictException, ForbiddenException, NotFoundException } from "../../utils/Response/error.response"
 import { UserModel } from "../../Database/models/user.model"
 import { FriendRequestModel } from "../../Database/models/FriendRequest.model"
-import { Types } from "mongoose"
+import {  Types } from "mongoose"
 import { notificationEvent } from "../../utils/events/notification.event"
 import { createSuccessResponse, successResponse } from "../../utils/Response/success.response"
 import { uploadBufferToCloudinary } from "../../utils/multer/cloud.multer"
 
-
+const escapeRegex = (text: string) =>
+  text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 class UserService{
     constructor(){}
@@ -176,6 +177,44 @@ getProfile = async (req: Request, res: Response): Promise<Response> => {
     },
   });
 };
+ searchUsers = async (req: Request, res: Response) => {
+  try {
+    const { q = "", page = "1", limit = "10" } = req.query as Record<string, string>;
+
+    const pageNum = Math.max(parseInt(page) || 1, 1);
+    const limitNum = Math.min(Math.max(parseInt(limit) || 10, 1), 50);
+    const skip = (pageNum - 1) * limitNum;
+
+    const keyword = q.trim();
+
+    // لو مفيش كلمة بحث يرجّع كل اليوزرز
+    const filter = keyword
+      ? {
+          $or: [
+            { firstName: { $regex: escapeRegex(keyword), $options: "i" } },
+            { lastName: { $regex: escapeRegex(keyword), $options: "i" } },
+            { username: { $regex: escapeRegex(keyword), $options: "i" } },
+            { email: { $regex: escapeRegex(keyword), $options: "i" } },
+          ],
+        }
+      : {};
+
+    const [users, total] = await Promise.all([
+      UserModel.find(filter)
+        .select("-password -__v")      // مترجعش الباسورد
+        .sort({ createdAt: -1 })
+        .skip(skip)
+        .limit(limitNum)
+        .lean(),
+      UserModel.countDocuments(filter),
+    ]);
+    return successResponse({res,status:200,message:"all people in your database",data:{total,page: pageNum,totalPages: Math.ceil(total / limitNum),users,}})
+  } catch (error) {
+    return res.status(500).json({ success: false, message: "Server error" });
+  }
+};
+
+ 
 }
 
 
