@@ -22,7 +22,7 @@ class AuthService{
             username,
             email,
             password:await generateHash(password),
-            confirmEmailOTP:await generateHash(otp)
+            confirmEmailOTP:otp
         },
     ],
           {validateBeforeSave:true},
