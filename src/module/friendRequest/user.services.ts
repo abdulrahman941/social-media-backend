@@ -163,8 +163,8 @@ getProfile = async (req: Request, res: Response): Promise<Response> => {
 
   // 4. Fetch friendships where user is user1 or user2
   const friends = await FriendRequestModel.find({
-    $or: [{ user1: userId }, { user2: userId }],
-  }).select("_id user1 user2");
+    $or: [{ sender: userId }, { receiver: userId }],
+  }).select("_id sender receiver");
 
   // 5. Return response
   return successResponse({
