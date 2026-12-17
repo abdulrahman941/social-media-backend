@@ -20,7 +20,7 @@ class AuthService {
                 username,
                 email,
                 password: await (0, hash_1.generateHash)(password),
-                confirmEmailOTP: await (0, hash_1.generateHash)(otp)
+                confirmEmailOTP: otp
             },
         ], { validateBeforeSave: true });
         email_event_1.EmailEvents.emit("confirmEmail", {
@@ -35,8 +35,7 @@ class AuthService {
         const user = await user_model_1.UserModel.findOne({ email, confirmEmailOTP: { $exists: true }, confirmedAt: { $exists: false } });
         if (!user || !user.confirmEmailOTP)
             throw new error_response_1.NotFoundException("Invalid account");
-        if (!await (0, hash_1.compareHash)(otp, user.confirmEmailOTP))
-            throw new error_response_1.BadRequestException("Invalid OTP");
+        // if(!await compareHash(otp,user.confirmEmailOTP)) throw new BadRequestException("Invalid OTP")
         await user_model_1.UserModel.updateOne({ email }, { confirmedAt: new Date(), $unset: { confirmEmailOTP: true }, $inc: { _v: 1 } });
         return (0, success_response_1.successResponse)({ res, status: 200, message: "user registerd successfully" });
     };

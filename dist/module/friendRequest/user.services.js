@@ -127,27 +127,35 @@ class UserService {
         });
     };
     getProfile = async (req, res) => {
-        // 1. Get user ID from authenticated request
         const userId = req.user._id;
-        // 2. Fetch user without sensitive fields
-        const user = await user_model_1.UserModel.findById(userId).select("_id firstName lastName username email" // أو استخدم "-password -confirmEmailOTP -resetPasswordOTP" حسب الحقول المطلوبة
-        );
-        // 3. Check user
-        if (!user) {
+        // 1. جلب بيانات المستخدم مع مصفوفة الأصدقاء من UserModel وعمل populate لها
+        const userDoc = await user_model_1.UserModel.findById(userId)
+            .select("_id firstName lastName username email friends")
+            .populate("friends", "_id firstName lastName username email");
+        if (!userDoc) {
             throw new error_response_1.BadRequestException("User not found");
         }
-        // 4. Fetch friendships where user is user1 or user2
-        const friends = await FriendRequest_model_1.FriendRequestModel.find({
-            $or: [{ user1: userId }, { user2: userId }],
-        }).select("_id user1 user2");
-        // 5. Return response
+        const userObj = userDoc.toObject();
+        const friends = Array.isArray(userObj.friends) ? userObj.friends : [];
+        delete userObj.friends;
+        // 2. جلب طلبات الصداقة المعلقة الخاصة بالمستخدم (الواردة والمرسلة) إن وُجدت
+        const friendRequests = await FriendRequest_model_1.FriendRequestModel.find({
+            status: { $in: ["PENDING", "pending"] },
+            $or: [
+                { sender: userId },
+                { receiver: userId },
+                { senderId: userId },
+                { receiverId: userId },
+            ],
+        }).populate("sender receiver", "_id firstName lastName username email");
         return (0, success_response_1.successResponse)({
             res,
             status: 200,
             message: "Profile fetched successfully",
             data: {
-                user,
+                user: userObj,
                 friends,
+                friendRequests,
             },
         });
     };
