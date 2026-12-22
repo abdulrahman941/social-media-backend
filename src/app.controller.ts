@@ -4,7 +4,7 @@ import cors from "cors"
 import { corsOptions } from './utils/cors/cors';
 import rateLimit, { RateLimitRequestHandler } from 'express-rate-limit';
 import { globalErrorHandlar, NotFoundException } from './utils/Response/error.response';
-import { authcontroller, notificationcontroller, postcontroller, usercontroller } from './module';
+import { authcontroller, chatcontroller, notificationcontroller, postcontroller, usercontroller } from './module';
 import connectDB from './Database/connection';
 import { intializeFirebase } from './utils/firebase/firebase.config';
 
@@ -45,6 +45,7 @@ app.use("/api/v1/auth",authcontroller)
 app.use("/api/v1/post",postcontroller)
 app.use("/api/v1/user",usercontroller)
 app.use("/api/v1/notification",notificationcontroller)
+app.use("/api/v1/chat",chatcontroller)
 
 
 

@@ -19,7 +19,8 @@ exports.userSchema = new mongoose_1.Schema({
     blockedusers: [{ type: mongoose_1.Schema.Types.ObjectId, ref: "User" }],
     deviceTokens: [{ type: String }],
     notificationEnabled: { type: Boolean, default: true },
-    profilePicture: { type: String }
+    profilePicture: { type: String },
+    lastSeen: { type: Date }
 }, { timestamps: true, toObject: { virtuals: true }, toJSON: { virtuals: true, transform(doc, ret) {
             delete ret.password;
             delete ret.confirmEmailOTP;

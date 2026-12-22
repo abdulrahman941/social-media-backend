@@ -22,6 +22,7 @@ export interface IUser{
     deviceTokens?:string[]
     notificationEnabled?:boolean
     profilePicture?:string
+    lastSeen:Date
     createdAt:Date
     updatedAt?:Date
 
@@ -45,8 +46,8 @@ export const userSchema=new Schema<IUser>(
         blockedusers:[{type:Schema.Types.ObjectId,ref:"User"}],
         deviceTokens:[{type:String}],
         notificationEnabled:{type:Boolean,default:true},
-        profilePicture:{type:String}
-
+        profilePicture:{type:String},
+        lastSeen:{type:Date}
 
 
 

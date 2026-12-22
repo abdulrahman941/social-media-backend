@@ -1,0 +1,11 @@
+{
+  "remoteName": "origin",
+  "projects": [
+    {
+      "id": "prj_HFQFXuryHrqaRalgUtgi0wFXM3zj",
+      "name": "social-media-backend",
+      "directory": ".",
+      "orgId": "team_hwwsaLj3hxMeLsQPj6PCeuaI"
+    }
+  ]
+}

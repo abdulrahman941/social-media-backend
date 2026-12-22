@@ -36,6 +36,9 @@ class AuthService {
         if (!user || !user.confirmEmailOTP)
             throw new error_response_1.NotFoundException("Invalid account");
         // if(!await compareHash(otp,user.confirmEmailOTP)) throw new BadRequestException("Invalid OTP")
+        if (String(otp) !== String(user.confirmEmailOTP)) {
+            throw new error_response_1.BadRequestException("Invalid OTP");
+        }
         await user_model_1.UserModel.updateOne({ email }, { confirmedAt: new Date(), $unset: { confirmEmailOTP: true }, $inc: { _v: 1 } });
         return (0, success_response_1.successResponse)({ res, status: 200, message: "user registerd successfully" });
     };

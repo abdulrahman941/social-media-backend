@@ -45,6 +45,7 @@ const bootstrap = async (app) => {
     app.use("/api/v1/post", module_1.postcontroller);
     app.use("/api/v1/user", module_1.usercontroller);
     app.use("/api/v1/notification", module_1.notificationcontroller);
+    app.use("/api/v1/chat", module_1.chatcontroller);
     app.use("/*dummy", (req, res) => {
         throw new error_response_1.NotFoundException("Route not fonnd");
     });

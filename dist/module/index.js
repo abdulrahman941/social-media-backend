@@ -18,3 +18,4 @@ __exportStar(require("./auth/index"), exports);
 __exportStar(require("./post/index"), exports);
 __exportStar(require("./friendRequest/index"), exports);
 __exportStar(require("./Notifications/index"), exports);
+__exportStar(require("./chat/index"), exports);

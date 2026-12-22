@@ -147,43 +147,21 @@ return successResponse({res,status:200,message:"user unblock successfully"})
     data: { profilePicture: updatedUser.profilePicture ?? null },
   });
 };
-getProfile = async (req: Request, res: Response): Promise<Response> => {
-  const userId = req.user!._id;
+profile = async (req: Request, res: Response) => {
+  try {
+    const userId = (req as any).user?._id || (req as any).user?.id;
 
-  // 1. جلب بيانات المستخدم مع الأصدقاء
-  const userDoc = await UserModel.findById(userId)
-    .select("_id firstName lastName username email friends")
-    .populate("friends", "_id firstName lastName username email")
-    .lean();
+    const user = await UserModel.findById(userId)
+      .select("firstName lastName friends")
+      .populate("friends", "firstName lastName");
 
-  if (!userDoc) {
-    throw new BadRequestException("User not found");
+    if (!user) {
+      return res.status(404).json({ message: "User not found" });
+    }
+     return successResponse({res,status:200,data:{user}})
+  } catch (error: any) {
+    return res.status(500).json({ message: error.message });
   }
-
-  const { friends = [], ...userObj } = userDoc;
-
-  // 2. جلب طلبات الصداقة المعلقة (عدّل أسماء الحقول لتطابق FriendRequestModel schema)
-  const friendRequests = await FriendRequestModel.find({
-    StatusOrder: { $in: ["PENDING", "pending"] },
-    $or: [
-      { sender: userId },
-      { receiver: userId },
-    ],
-  })
-    .populate("sender", "_id firstName lastName username email")
-    .populate("receiver", "_id firstName lastName username email")
-    .lean();
-
-  return successResponse({
-    res,
-    status: 200,
-    message: "Profile fetched successfully",
-    data: {
-      user: userObj,
-      friends,
-      friendRequests,
-    },
-  });
 };
  searchUsers = async (req: Request, res: Response) => {
   try {

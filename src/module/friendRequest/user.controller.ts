@@ -17,6 +17,6 @@ router.delete("/friend/:userId",validation(validators.userIdParamsSchema),userSe
 router.patch("/block/:userId",validation(validators.userIdParamsSchema),userServices.blockUser)
 router.patch("/unblock/:userId",validation(validators.userIdParamsSchema),userServices.unblockUser)
 router.post("/upload-picture",cloudFileUpload({validation:fileValidation.image,maxSizeMB: 5,}).single("profilePicture"),userServices.uploadProfilePicture)
-router.get("/get-profile",userServices.getProfile)
+router.get("/profile",userServices.profile)
 router.get('/search',userServices.searchUsers);
 export default router

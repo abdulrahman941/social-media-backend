@@ -52,6 +52,6 @@ router.delete("/friend/:userId", (0, validation_middleware_1.validation)(validat
 router.patch("/block/:userId", (0, validation_middleware_1.validation)(validators.userIdParamsSchema), user_services_1.default.blockUser);
 router.patch("/unblock/:userId", (0, validation_middleware_1.validation)(validators.userIdParamsSchema), user_services_1.default.unblockUser);
 router.post("/upload-picture", (0, cloud_multer_1.cloudFileUpload)({ validation: cloud_multer_1.fileValidation.image, maxSizeMB: 5, }).single("profilePicture"), user_services_1.default.uploadProfilePicture);
-router.get("/get-profile", user_services_1.default.getProfile);
+router.get("/profile", user_services_1.default.profile);
 router.get('/search', user_services_1.default.searchUsers);
 exports.default = router;
