@@ -1,5 +1,5 @@
 import { HydratedDocument, Model, model, Schema, Types } from "mongoose";
-import { GenderEnum, RoleEnum } from "../../utils/enums/user.enum";
+import { GenderEnum, providersEnum, RoleEnum } from "../../utils/enums/user.enum";
 
 
 
@@ -12,7 +12,7 @@ export interface IUser{
     confirmEmailOTP?:string
     confirmedAt?:Date
     password:string
-    resetPasswordOTP?:string
+    forgetPasswordOTP?:string
     phone?:string
     address?:string
     gender:GenderEnum
@@ -25,7 +25,8 @@ export interface IUser{
     lastSeen:Date
     createdAt:Date
     updatedAt?:Date
-
+    otpExpire:Date|null
+    provider:providersEnum
 }
 
 
@@ -36,8 +37,10 @@ export const userSchema=new Schema<IUser>(
         email:{type:String,required:true,unique:true,lowercase:true,trim:true},
         confirmEmailOTP:{type:String},
         confirmedAt:{type:Date},
-        password:{type:String,required:true},
-        resetPasswordOTP:{type:String},
+        password:{type:String,function(){
+            return this.provider==providersEnum.SYSTEM
+        }},
+        forgetPasswordOTP:{type:String},
         phone:{type:String},
         address:{type:String},
         gender:{type:String,enum:Object.values(GenderEnum),default:GenderEnum.MALE},
@@ -47,8 +50,9 @@ export const userSchema=new Schema<IUser>(
         deviceTokens:[{type:String}],
         notificationEnabled:{type:Boolean,default:true},
         profilePicture:{type:String},
-        lastSeen:{type:Date}
-
+        lastSeen:{type:Date},
+        otpExpire:{type:Date},
+        provider:{type:Number,enum: Object.values(providersEnum).filter((v): v is number => typeof v === "number"),default:providersEnum.SYSTEM}
 
 
 

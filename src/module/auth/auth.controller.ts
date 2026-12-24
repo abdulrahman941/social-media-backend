@@ -10,7 +10,8 @@ router.post("/signup",validation(validators.signupSchema),authServices.signup)
 router.patch("/confirm-email",validation(validators.confirmEmailSchema),authServices.confirmEmail)
 router.post("/login",validation(validators.loginSchema),authServices.Login)
 router.patch("/device-token",authentication(),authServices.registerDeviceToken);
-
-
+router.patch("/forgetpassword",validation(validators.forgetpasswordSchema),authServices.forgetpassword)
+router.patch("/resetpassword",validation(validators.resetpasswordSchema),authServices.resetpassword)
+router.patch("/updatepassword",validation(validators.updatepasswordSchema),authentication(),authServices.updatepassword)
 
 export default router

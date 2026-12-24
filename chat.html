@@ -339,8 +339,10 @@
       // ============================================================
       //  CONFIG & SMALL HELPERS
       // ============================================================
-      const API_BASE = "http://localhost:4000/api/v1";
-      const SOCKET_URL = "http://127.0.0.1:4000";
+      const API_BASE =
+        "http://localhost:4000/api/v1".trim();
+      const SOCKET_URL =
+        "http://localhost:4000".trim();
       const TOKEN_KEY = "chatToken";
       const REFRESH_TOKEN_KEY = "chatRefreshToken";
       const EMAIL_KEY = "chatEmail";
@@ -431,43 +433,39 @@
         if (!email || !password)
           return log("email and password are required", "err");
 
-        try {
-          log("logging in…");
-          const response = await fetch(`${API_BASE}/auth/login`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ email, password }),
-          });
-          const result = await response.json();
+        log("logging in…");
+        const response = await fetch(`${API_BASE}/auth/login`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, password }),
+        });
+        const result = await response.json();
 
-          if (!response.ok) {
-            return log(
-              `login failed (${response.status}): ${result.message || "unknown error"}`,
-              "err",
-            );
-          }
-
-          const extracted = extractToken(result);
-          if (!isValidJwtShape(extracted)) {
-            console.error("Unexpected login response:", result);
-            return log("login succeeded but returned an invalid JWT", "err");
-          }
-
-          token = extracted;
-          refreshToken = extractRefreshToken(result);
-
-          localStorage.setItem(TOKEN_KEY, token);
-          if (refreshToken) {
-            localStorage.setItem(REFRESH_TOKEN_KEY, refreshToken);
-          }
-          localStorage.setItem(EMAIL_KEY, email);
-          log("login ok & tokens saved", "ok");
-
-          await loadProfile();
-          connectSocket();
-        } catch (error) {
-          log(`login error: ${error.message}`, "err");
+        if (!response.ok) {
+          return log(
+            `login failed (${response.status}): ${result.message || "unknown error"}`,
+            "err",
+          );
         }
+
+        const extracted = extractToken(result);
+        if (!isValidJwtShape(extracted)) {
+          console.error("Unexpected login response:", result);
+          return log("login succeeded but returned an invalid JWT", "err");
+        }
+
+        token = extracted;
+        refreshToken = extractRefreshToken(result);
+
+        localStorage.setItem(TOKEN_KEY, token);
+        if (refreshToken) {
+          localStorage.setItem(REFRESH_TOKEN_KEY, refreshToken);
+        }
+        localStorage.setItem(EMAIL_KEY, email);
+        log("login ok & tokens saved", "ok");
+
+        await loadProfile();
+        connectSocket();
       };
 
       // ============================================================
@@ -657,11 +655,11 @@
       // ============================================================
       //  6) OPEN CHAT
       // ============================================================
-      const openChat = async (friendId) => {
-        activeFriend = friends.find((friend) => friend._id === friendId);
+      const openChat = async (userId) => {
+        activeFriend = friends.find((friend) => friend._id === userId);
         if (!activeFriend) return;
 
-        delete unread[friendId];
+        delete unread[userId];
         renderFriends();
 
         $("chatName").textContent =
@@ -672,60 +670,56 @@
         $("messages").innerHTML = "";
         $("typing").textContent = "";
 
-        try {
-          const response = await fetch(
-            `${API_BASE}/chat/${friendId}?page=1&limit=50`,
-            {
-              headers: { Authorization: `Bearer ${token}` },
-            },
+        const response = await fetch(
+          `${API_BASE}/chat/${userId}?page=1&limit=50`,
+          {
+            headers: { Authorization: `Bearer ${token}` },
+          },
+        );
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(
+            result.message || `history failed (${response.status})`,
           );
-          const result = await response.json();
-
-          if (!response.ok) {
-            throw new Error(
-              result.message || `history failed (${response.status})`,
-            );
-          }
-
-          const history = [...(result?.data?.messages || [])].sort(
-            (a, b) => new Date(a.createdAt || 0) - new Date(b.createdAt || 0),
-          );
-          log(`loaded ${history.length} old message(s)`);
-
-          history.forEach((message) => {
-            const rawSender = message.senderId ?? message.sender;
-            const senderObj =
-              typeof rawSender === "object" && rawSender !== null
-                ? rawSender
-                : null;
-            const senderId = senderObj?._id || senderObj?.id || rawSender;
-            const isMine =
-              senderId && me?._id
-                ? String(senderId) === String(me._id)
-                : Boolean(message.isMine);
-            const senderLabel = isMine
-              ? "You"
-              : [senderObj?.firstName, senderObj?.lastName]
-                  .filter(Boolean)
-                  .join(" ") ||
-                activeFriend.firstName ||
-                "Friend";
-
-            addBubble(
-              {
-                content: message.content,
-                createdAt: message.createdAt,
-                readAt: message.readAt,
-              },
-              isMine,
-              senderLabel,
-            );
-          });
-
-          socket?.emit("markAsRead", { from: friendId });
-        } catch (error) {
-          log(`history error: ${error.message}`, "err");
         }
+
+        const history = [...(result?.data?.messages || [])].sort(
+          (a, b) => new Date(a.createdAt || 0) - new Date(b.createdAt || 0),
+        );
+        log(`loaded ${history.length} old message(s)`);
+
+        history.forEach((message) => {
+          const rawSender = message.senderId ?? message.sender;
+          const senderObj =
+            typeof rawSender === "object" && rawSender !== null
+              ? rawSender
+              : null;
+          const senderId = senderObj?._id || senderObj?.id || rawSender;
+          const isMine =
+            senderId && me?._id
+              ? String(senderId) === String(me._id)
+              : Boolean(message.isMine);
+          const senderLabel = isMine
+            ? "You"
+            : [senderObj?.firstName, senderObj?.lastName]
+                .filter(Boolean)
+                .join(" ") ||
+              activeFriend.firstName ||
+              "Friend";
+
+          addBubble(
+            {
+              content: message.content,
+              createdAt: message.createdAt,
+              readAt: message.readAt,
+            },
+            isMine,
+            senderLabel,
+          );
+        });
+
+        socket?.emit("markAsRead", { from: userId });
       };
 
       const updateChatStatus = () => {
@@ -808,18 +802,16 @@
       // Auto-connect if a valid saved token exists
       if (isValidJwtShape(token)) {
         log("found saved token, loading profile…", "muted");
-        (async () => {
-          try {
-            await loadProfile();
-            connectSocket();
-          } catch (error) {
+        loadProfile()
+          .then(() => connectSocket())
+          .then(() => {})
+          .catch((error) => {
             log(`saved token rejected: ${error.message}`, "err");
             localStorage.removeItem(TOKEN_KEY);
             localStorage.removeItem(REFRESH_TOKEN_KEY);
             token = "";
             refreshToken = "";
-          }
-        })();
+          });
       } else {
         log("Ready. Login with a confirmed account.", "muted");
       }

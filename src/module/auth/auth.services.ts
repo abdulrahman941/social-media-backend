@@ -1,4 +1,4 @@
-import { IConfirmEmailDTO, ILoginDTO, ISignupDTO } from "./auth.dto"
+import { IConfirmEmailDTO, IForgetPasswordDTO, ILoginDTO, IResetPasswordDTO, ISignupDTO, IUpdatePasswordDTO } from "./auth.dto"
 import { UserModel } from "../../Database/models/user.model"
 import { BadRequestException, ConflictException, NotFoundException } from "../../utils/Response/error.response"
 import { generateOTP } from "../../utils/generateOTP"
@@ -7,7 +7,11 @@ import { EmailEvents } from "../../utils/events/email.event"
 import { Request, Response } from "express"
 import { createLoginCredentials } from "../../utils/secuirty/token"
 import { createSuccessResponse, successResponse } from "../../utils/Response/success.response"
-
+import { sendEmail } from "../../utils/Email/send.email"
+import bcrypt from "bcrypt";
+import { providersEnum } from "../../utils/enums/user.enum"
+import { env } from "../../config/config.services"
+import { after } from "node:test"
 
 class AuthService{
     constructor(){}
@@ -73,6 +77,45 @@ return createSuccessResponse({res,status:201,message:"user registerd successfull
 return successResponse({res,status:200,message:"Device token registered successfully"})
 
 };
+forgetpassword=async(req:Request,res:Response):Promise<Response>=>{
+  const {email}:IForgetPasswordDTO=req.body
+  const otp=generateOTP().toString()
+  const user=await UserModel.findOneAndUpdate({email,confirmedAt:{$exists:true},provider:providersEnum.SYSTEM},{$set:{forgetPasswordOTP:otp}},{returnDocument:"after"})
+  if(!user)throw new NotFoundException("user not found")
+    await sendEmail({
+      to:user.email,
+      subject:"Reset password for saraha-app",
+      html: `<p>Your OTP code is: <strong>${otp}</strong></p><p>Expires in 10 minutes.</p>`, 
+      })
+    return successResponse({
+      res,
+      message:"send to verification code to email successfully"
+})
+}
+
+  resetpassword=async(req:Request,res:Response):Promise<Response>=>{
+    const {otp,newpassword,email}:IResetPasswordDTO=req.body
+const user = await UserModel.findOne({email,provider:providersEnum.SYSTEM,confirmedAt:{$exists:true},forgetPasswordOTP:{$exists:true}})
+if(!user) throw new NotFoundException("user not found")
+  if(String(user.forgetPasswordOTP).trim()!==(String(otp).trim()))throw new BadRequestException("Invalid otp")
+    const hashedNewpassword=await bcrypt.hash(newpassword,Number(env.salt))
+await UserModel.updateOne({ email }, { $set: { password: hashedNewpassword }, $unset: { forgetPasswordOTP: "" } })
+   return successResponse({res,message:"change now for password successfully and you can login again"}) 
+  }
+  updatepassword=async(req:Request,res:Response):Promise<Response>=>{
+
+    const {oldpassword,newpassword}:IUpdatePasswordDTO=req.body
+    const user=await UserModel.findById(req.user._id)
+    if(!user||!user.password)throw new NotFoundException("user not found")
+    const isvalidpassword=await compareHash(oldpassword,user.password)
+    if(!isvalidpassword)throw new BadRequestException("Invalid old password")
+    const hashedNewpassword=await bcrypt.hash(newpassword,Number(env.salt))
+  await UserModel.updateOne(
+    {_id:req.user._id},
+    {$set:{password:hashedNewpassword}}
+  )
+  return successResponse({res,message:"password updated successfully"})
+  }
 }
 
 

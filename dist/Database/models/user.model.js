@@ -9,8 +9,10 @@ exports.userSchema = new mongoose_1.Schema({
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
     confirmEmailOTP: { type: String },
     confirmedAt: { type: Date },
-    password: { type: String, required: true },
-    resetPasswordOTP: { type: String },
+    password: { type: String, function() {
+            return this.provider == user_enum_1.providersEnum.SYSTEM;
+        } },
+    forgetPasswordOTP: { type: String },
     phone: { type: String },
     address: { type: String },
     gender: { type: String, enum: Object.values(user_enum_1.GenderEnum), default: user_enum_1.GenderEnum.MALE },
@@ -20,7 +22,9 @@ exports.userSchema = new mongoose_1.Schema({
     deviceTokens: [{ type: String }],
     notificationEnabled: { type: Boolean, default: true },
     profilePicture: { type: String },
-    lastSeen: { type: Date }
+    lastSeen: { type: Date },
+    otpExpire: { type: Date },
+    provider: { type: Number, enum: Object.values(user_enum_1.providersEnum).filter((v) => typeof v === "number"), default: user_enum_1.providersEnum.SYSTEM }
 }, { timestamps: true, toObject: { virtuals: true }, toJSON: { virtuals: true, transform(doc, ret) {
             delete ret.password;
             delete ret.confirmEmailOTP;

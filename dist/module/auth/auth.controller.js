@@ -46,4 +46,7 @@ router.post("/signup", (0, validation_middleware_1.validation)(validators.signup
 router.patch("/confirm-email", (0, validation_middleware_1.validation)(validators.confirmEmailSchema), auth_services_1.default.confirmEmail);
 router.post("/login", (0, validation_middleware_1.validation)(validators.loginSchema), auth_services_1.default.Login);
 router.patch("/device-token", (0, authentication_middleware_1.authentication)(), auth_services_1.default.registerDeviceToken);
+router.patch("/forgetpassword", (0, validation_middleware_1.validation)(validators.forgetpasswordSchema), auth_services_1.default.forgetpassword);
+router.patch("/resetpassword", (0, validation_middleware_1.validation)(validators.resetpasswordSchema), auth_services_1.default.resetpassword);
+router.patch("/updatepassword", (0, validation_middleware_1.validation)(validators.updatepasswordSchema), (0, authentication_middleware_1.authentication)(), auth_services_1.default.updatepassword);
 exports.default = router;

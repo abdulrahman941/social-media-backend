@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.signupSchema = exports.confirmEmailSchema = exports.loginSchema = void 0;
+exports.updatepasswordSchema = exports.resetpasswordSchema = exports.forgetpasswordSchema = exports.signupSchema = exports.confirmEmailSchema = exports.loginSchema = void 0;
 const zod_1 = require("zod");
 exports.loginSchema = {
     body: zod_1.z.strictObject({
@@ -30,6 +30,29 @@ exports.signupSchema = {
             });
         }
     })
+};
+exports.forgetpasswordSchema = {
+    body: zod_1.z.strictObject({
+        email: zod_1.z.email({ error: "invalid email address" }),
+    })
+};
+exports.resetpasswordSchema = {
+    body: zod_1.z.strictObject({
+        otp: zod_1.z.string({ error: "otp must be required" }).min(6, { error: "otp must be at least 6 character long" }).max(64, { error: "password must be at most 64 character long" }),
+        newpassword: zod_1.z.string().regex(/^\d{6}$/),
+        email: zod_1.z.email({ error: "invalid email address" }),
+    })
+};
+exports.updatepasswordSchema = {
+    body: zod_1.z.strictObject({
+        oldpassword: zod_1.z.string({ error: "oldpassword is required" }).min(6),
+        newpassword: zod_1.z.string({ error: "newpassword is required" }).min(6),
+        confirmnewpassword: zod_1.z.string({ error: "confirmnewpassword is required" }),
+    })
+        .refine((data) => data.newpassword === data.confirmnewpassword, {
+        message: "Passwords match",
+        path: ["confirmnewpassword"],
+    }),
 };
 // export const signupschema={
 // body:z.strictObject({
