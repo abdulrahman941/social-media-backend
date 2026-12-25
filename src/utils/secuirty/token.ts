@@ -4,8 +4,13 @@ import { RoleEnum, TokenTypeEnum } from "../enums/user.enum"
 import { UnAuthorizedException } from "../Response/error.response"
 import { JwtPayload } from "jsonwebtoken";
 import { env } from "../../config/config.services";
+import { Types } from "mongoose";
 
-
+export interface ILoginUserPayload {
+  _id: Types.ObjectId | string;
+  email: string;
+  role?: RoleEnum | string;
+}
 export const generateToken=({payload,secret,options}:{payload:object,secret:Secret,options:SignOptions})=>{
 return sign(payload,secret,options)
 }
@@ -31,14 +36,14 @@ export const verifyToken = ({
 };
 
 // picks the right secret based on the token type and the user's role (الأسطر 42 - 49)[cite: 3]
-const getSignature = (type: TokenTypeEnum, role: RoleEnum): string => {
+const getSignature = (type:TokenTypeEnum, role: RoleEnum): string => {
   const isAdmin = role === RoleEnum.ADMIN;
   if (type === TokenTypeEnum.ACCESS) {
     return isAdmin ? access_admin_signature : access_user_signature;
   }
   return isAdmin ? refresh_admin_signature :refresh_user_signature;
 };
-export const createLoginCredentials=(user:HUserDocument):{accesstoken:string,refreshtoken:string}=>{
+export const createLoginCredentials=(user:ILoginUserPayload):{accesstoken:string,refreshtoken:string}=>{
 const isAdmin=user.role===RoleEnum.ADMIN
 const accesssecret=isAdmin? access_admin_signature:access_user_signature
 const refreshsecret=isAdmin? refresh_admin_signature:refresh_user_signature

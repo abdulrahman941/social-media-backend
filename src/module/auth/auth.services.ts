@@ -1,4 +1,4 @@
-import { IConfirmEmailDTO, IForgetPasswordDTO, ILoginDTO, IResetPasswordDTO, ISignupDTO, IUpdatePasswordDTO } from "./auth.dto"
+import { IConfirmEmailDTO, IForgetPasswordDTO, ILoginDTO, ILoginWithGoogleDTO, IResetPasswordDTO, ISignupDTO, IUpdatePasswordDTO } from "./auth.dto"
 import { UserModel } from "../../Database/models/user.model"
 import { BadRequestException, ConflictException, NotFoundException } from "../../utils/Response/error.response"
 import { generateOTP } from "../../utils/generateOTP"
@@ -12,6 +12,8 @@ import bcrypt from "bcrypt";
 import { providersEnum } from "../../utils/enums/user.enum"
 import { env } from "../../config/config.services"
 import { after } from "node:test"
+import{OAuth2Client, TokenPayload} from 'google-auth-library'
+import { string } from "zod"
 
 class AuthService{
     constructor(){}
@@ -116,9 +118,46 @@ await UserModel.updateOne({ email }, { $set: { password: hashedNewpassword }, $u
   )
   return successResponse({res,message:"password updated successfully"})
   }
-}
+   private verifyGoogleAccount=async(idToken:string):Promise<TokenPayload>=>{
+    const client = new OAuth2Client();
+    const ticket = await client.verifyIdToken({
+      idToken,
+      audience: env.client_id,  
+     });
+     const payload = ticket.getPayload();
+     if (!payload) throw new BadRequestException("Invalid Google token payload");
+  
+     return payload
+   }
+  loginwithgoogle=async(req:Request,res:Response):Promise<Response>=>{
+    const{idToken}:ILoginWithGoogleDTO=req.body
+    const  {email,email_verified,given_name,family_name,picture} =await this.verifyGoogleAccount(idToken)
+    if(!email_verified)throw new BadRequestException("email not verified")
+    const user=await UserModel.findOne({filter:{email}})   
+    if(user){
+      //login
+      if(user.provider==providersEnum.GOOGLE){
+        const credentials=await createLoginCredentials(user)
+       return successResponse({res,status:200,message:"Login successfully",data:{credentials}})
+      }
+    }
+    //create user
+    const createdUsers=await UserModel.create([{
+      firstName:given_name,
+      lastName:family_name,
+      email,
+      profilePicture:picture,
+      provider:providersEnum.GOOGLE,
 
+    }])
+    const newuser=createdUsers[0]
+    if (!newuser) throw new BadRequestException("Failed to create Google user");
+     const credentials=await createLoginCredentials(newuser)
+       return successResponse({res,status:201,message:"Login successfully",data:{credentials}})
+     }
+    }
 
+// email, email_verified, given_name, family_name, picture, name
 
 
 export default new AuthService()

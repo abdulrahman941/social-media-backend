@@ -14,6 +14,7 @@ const send_email_1 = require("../../utils/Email/send.email");
 const bcrypt_1 = __importDefault(require("bcrypt"));
 const user_enum_1 = require("../../utils/enums/user.enum");
 const config_services_1 = require("../../config/config.services");
+const google_auth_library_1 = require("google-auth-library");
 class AuthService {
     constructor() { }
     signup = async (req, res) => {
@@ -107,6 +108,45 @@ class AuthService {
         await user_model_1.UserModel.updateOne({ _id: req.user._id }, { $set: { password: hashedNewpassword } });
         return (0, success_response_1.successResponse)({ res, message: "password updated successfully" });
     };
+    verifyGoogleAccount = async (idToken) => {
+        const client = new google_auth_library_1.OAuth2Client();
+        const ticket = await client.verifyIdToken({
+            idToken,
+            audience: config_services_1.env.client_id,
+        });
+        const payload = ticket.getPayload();
+        if (!payload)
+            throw new error_response_1.BadRequestException("Invalid Google token payload");
+        return payload;
+    };
+    loginwithgoogle = async (req, res) => {
+        const { idToken } = req.body;
+        const { email, email_verified, given_name, family_name, picture } = await this.verifyGoogleAccount(idToken);
+        if (!email_verified)
+            throw new error_response_1.BadRequestException("email not verified");
+        const user = await user_model_1.UserModel.findOne({ filter: { email } });
+        if (user) {
+            //login
+            if (user.provider == user_enum_1.providersEnum.GOOGLE) {
+                const credentials = await (0, token_1.createLoginCredentials)(user);
+                return (0, success_response_1.successResponse)({ res, status: 200, message: "Login successfully", data: { credentials } });
+            }
+        }
+        //create user
+        const createdUsers = await user_model_1.UserModel.create([{
+                firstName: given_name,
+                lastName: family_name,
+                email,
+                profilePicture: picture,
+                provider: user_enum_1.providersEnum.GOOGLE,
+            }]);
+        const newuser = createdUsers[0];
+        if (!newuser)
+            throw new error_response_1.BadRequestException("Failed to create Google user");
+        const credentials = await (0, token_1.createLoginCredentials)(newuser);
+        return (0, success_response_1.successResponse)({ res, status: 201, message: "Login successfully", data: { credentials } });
+    };
 }
+// email, email_verified, given_name, family_name, picture, name
 exports.default = new AuthService();
 //DTO Data tranfer object

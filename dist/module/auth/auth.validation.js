@@ -1,6 +1,6 @@
 "use strict";
 Object.defineProperty(exports, "__esModule", { value: true });
-exports.updatepasswordSchema = exports.resetpasswordSchema = exports.forgetpasswordSchema = exports.signupSchema = exports.confirmEmailSchema = exports.loginSchema = void 0;
+exports.loginwithgoogleSchema = exports.updatepasswordSchema = exports.resetpasswordSchema = exports.forgetpasswordSchema = exports.signupSchema = exports.confirmEmailSchema = exports.loginSchema = void 0;
 const zod_1 = require("zod");
 exports.loginSchema = {
     body: zod_1.z.strictObject({
@@ -53,6 +53,11 @@ exports.updatepasswordSchema = {
         message: "Passwords match",
         path: ["confirmnewpassword"],
     }),
+};
+exports.loginwithgoogleSchema = {
+    body: zod_1.z.strictObject({
+        idToken: zod_1.z.string()
+    })
 };
 // export const signupschema={
 // body:z.strictObject({

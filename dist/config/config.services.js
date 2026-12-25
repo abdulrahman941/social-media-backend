@@ -40,4 +40,6 @@ exports.env = {
     firebase_project_id: process.env.firebase_project_id,
     firebase_client_email: process.env.firebase_client_email,
     firebase_private_key: process.env.firebase_private_key,
+    //sign with google
+    client_id: process.env.client_id
 };

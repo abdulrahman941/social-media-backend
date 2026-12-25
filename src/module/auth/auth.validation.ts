@@ -59,6 +59,11 @@ export const updatepasswordSchema = {
       path: ["confirmnewpassword"],
     }),
 };
+export const loginwithgoogleSchema={
+    body:z.strictObject({
+        idToken:z.string()
+    })
+}
 // export const signupschema={
 // body:z.strictObject({
 //     username:z.string({error:"username must be required"}).min(2,{error:"username must be at least 2 character long"}).max(25,{error:"username must be at most 25 character long"}),

@@ -13,5 +13,6 @@ router.patch("/device-token",authentication(),authServices.registerDeviceToken);
 router.patch("/forgetpassword",validation(validators.forgetpasswordSchema),authServices.forgetpassword)
 router.patch("/resetpassword",validation(validators.resetpasswordSchema),authServices.resetpassword)
 router.patch("/updatepassword",validation(validators.updatepasswordSchema),authentication(),authServices.updatepassword)
+router.post("/social-login",authServices.loginwithgoogle)
 
 export default router
